@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Каталог товаров</title>
+    <style>
+        body { font-family: Arial; max-width: 800px; margin: 50px auto; padding: 20px; }
+        .image-form { border: 1px solid #ccc; padding: 15px; margin: 10px 0; background: #f9f9f9; }
+        button { background: #28a745; color: white; padding: 10px 20px; border: none; cursor: pointer; margin: 5px; }
+        button:hover { background: #218838; }
+        input, textarea { width: 100%; padding: 8px; margin: 5px 0; box-sizing: border-box; }
+        img { max-width: 200px; margin: 10px; border: 1px solid #ddd; }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const addBtn = document.getElementById('add-image');
+            const container = document.getElementById('images-formset');
+            const totalForms = document.getElementById('id_images-TOTAL_FORMS');
+            
+            addBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const count = parseInt(totalForms.value);
+                const emptyForm = document.getElementById('empty-form').innerHTML.replace(/__prefix__/g, count);
+                const newFormDiv = document.createElement('div');
+                newFormDiv.className = 'image-form';
+                newFormDiv.innerHTML = emptyForm;
+                container.insertBefore(newFormDiv, addBtn);
+                totalForms.value = count + 1;
+            });
+        });
+    </script>
+</head>
+<body>
+    <h1>{{ product.name|default:"Новый товар" }}</h1>
+    
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <h2>Основная информация:</h2>
+        {{ form.name.label_tag }} {{ form.name }}
+        {{ form.price.label_tag }} {{ form.price }}
+        {{ form.description.label_tag }}<br>{{ form.description }}
+        
+        <h2>Картинки:</h2>
+        <div id="images-formset">
+            {{ formset.management_form }}
+            {% for formset_form in formset %}
+                <div class="image-form">
+                    {{ formset_form.image.label_tag }} {{ formset_form.image }}<br>
+                    {{ formset_form.alt_text.label_tag }} {{ formset_form.alt_text }}<br>
+                    {{ formset_form.DELETE }} {{ formset_form.DELETE.label }}
+                    {{ formset_form.id }}
+                </div>
+            {% endfor %}
+        </div>
+        
+        <button id="add-image" type="button">➕ Добавить картинку</button>
+        
+        <div id="empty-form" style="display: none;">
+            <div>
+                {{ formset.empty_form.image.label_tag }} {{ formset.empty_form.image }}<br>
+                {{ formset.empty_form.alt_text.label_tag }} {{ formset.empty_form.alt_text }}<br>
+                {{ formset.empty_form.DELETE }} {{ formset.empty_form.DELETE.label }}<br>
+                {{ formset.empty_form.id }}
+            </div>
+        </div>
+        
+        <br><button type="submit">💾 Сохранить товар</button>
+    </form>
+    
+    {% if product %}
+        <hr>
+        <h3>Сохраненные картинки:</h3>
+        {% for image in product.images.all %}
+            <img src="{{ image.image.url }}" alt="{{ image.alt_text }}"><br>
+        {% empty %}
+            <p>Картинок пока нет</p>
+        {% endfor %}
+    {% endif %}
+</body>
+</html>
